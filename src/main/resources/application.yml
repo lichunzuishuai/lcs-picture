@@ -16,8 +16,8 @@ spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://localhost:3306/lcs_picture
-    username: xxxxxxxxxxxxx
-    password: xxxxxxxxxxxxx
+    username: root
+    password: 123456
   # Redis 配置
   redis:
     database: 0
@@ -50,4 +50,15 @@ knife4j:
         api-rule: package
         api-rule-resources:
           - com.lcs.lcspicture.controller
+## 对象存储配置（需要从腾讯云获取）
+cos:
+  client:
+    host: https://lichunshen-1381464417.cos.ap-guangzhou.myqcloud.com
+    secretId: AKID29B8yi0CGEID1gARUKxNZaODqFUaVFoA
+    secretKey: DF4f3GI7SccUFo9HCuQjpjQvDC0c0B9v
+    region: ap-guangzhou
+    bucket: lichunshen-1381464417
 
+#阿里云ApiKey
+aliYunAi:
+  apiKey: sk-3a02d0414f984e83933c739b0d589d20

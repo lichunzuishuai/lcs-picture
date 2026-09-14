@@ -181,6 +181,7 @@ public class PictureServiceImpl extends ServiceImpl<PictureMapper, Picture> impl
         Long finalSpaceId = spaceId;
         Long finalPictureId = pictureId;
         Picture finalOldPicture = oldPicture;
+        Long finalUserId = loginUser.getId();
         transactionTemplate.execute(transactionStatus -> {
             try {
                 //操作数据库
@@ -205,7 +206,8 @@ public class PictureServiceImpl extends ServiceImpl<PictureMapper, Picture> impl
                 }
             } catch (Exception e) {
                 transactionStatus.setRollbackOnly(); // 手动回滚事务
-                throw new BusinessException(ErrorCode.OPERATION_ERROR, "图片上传失败，数据库操作失败");
+                log.error("图片上传失败，数据库操作异常，pictureId={}, spaceId={}, userId={}", finalPictureId, finalSpaceId, finalUserId, e);
+                throw new BusinessException(ErrorCode.OPERATION_ERROR, "图片上传失败，数据库操作失败", e);
             }
             return true;
         });
@@ -754,7 +756,7 @@ public class PictureServiceImpl extends ServiceImpl<PictureMapper, Picture> impl
     @Override
     public CreateOutPaintingTaskResponse aiExpand(CreatePictureOutPaintingTaskRequest createPictureOutPaintingTaskRequest,
                                                   User loginUser) {
-        //参数校验
+       /* //参数校验
         ThrowUtils.throwIf(createPictureOutPaintingTaskRequest == null, ErrorCode.PARAMS_ERROR);
         ThrowUtils.throwIf(loginUser == null, ErrorCode.NOT_LOGIN_ERROR);
         Long pictureId = createPictureOutPaintingTaskRequest.getPictureId();
@@ -769,7 +771,21 @@ public class PictureServiceImpl extends ServiceImpl<PictureMapper, Picture> impl
         outPaintingTaskRequest.setInput(input);
         BeanUtil.copyProperties(createPictureOutPaintingTaskRequest, outPaintingTaskRequest);
         //创建任务
-        return aliYunAiApi.createOutPaintingTask(outPaintingTaskRequest);
+        return aliYunAiApi.createOutPaintingTask(outPaintingTaskRequest);*/
+        // 获取图片信息
+        Long pictureId = createPictureOutPaintingTaskRequest.getPictureId();
+        Picture picture = Optional.ofNullable(this.getById(pictureId))
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND_ERROR, "图片不存在"));
+        // 校验权限，已经改为使用注解鉴权
+//        checkPictureAuth(loginUser, picture);
+        // 创建扩图任务
+        CreateOutPaintingTaskRequest createOutPaintingTaskRequest = new CreateOutPaintingTaskRequest();
+        CreateOutPaintingTaskRequest.Input input = new CreateOutPaintingTaskRequest.Input();
+        input.setImageUrl(picture.getUrl());
+        createOutPaintingTaskRequest.setInput(input);
+        createOutPaintingTaskRequest.setParameters(createPictureOutPaintingTaskRequest.getParameters());
+        // 创建任务
+        return aliYunAiApi.createOutPaintingTask(createOutPaintingTaskRequest);
     }
 }
 

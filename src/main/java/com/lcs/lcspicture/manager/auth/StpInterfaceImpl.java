@@ -89,7 +89,7 @@ public class StpInterfaceImpl implements StpInterface {
             }
             //取出当前登录用户性对应的SpaceUser
             SpaceUser loginSpaceUser = spaceUserService.lambdaQuery()
-                    .eq(SpaceUser::getId, spaceUser.getSpaceId())
+                    .eq(SpaceUser::getSpaceId, spaceUser.getSpaceId())
                     .eq(SpaceUser::getUserId, userId)
                     .one();
             if (loginSpaceUser == null) {
@@ -114,7 +114,8 @@ public class StpInterfaceImpl implements StpInterface {
             spaceId = picture.getSpaceId();
             //公共图库，仅本人和管理员才可以操作
             if (spaceId == null) {
-                if (picture.getUserId().equals(userId) && userService.isAdmin(loginUser)) {
+                // 本人或管理员可编辑；其他人仅可查看
+                if (picture.getUserId().equals(userId) || userService.isAdmin(loginUser)) {
                     return ADMIN_PERMISSIONS;
                 } else {
                     //不是自己的 图片，仅可查看
@@ -129,7 +130,7 @@ public class StpInterfaceImpl implements StpInterface {
         //根据spaceType 判断权限
         if (space.getSpaceType() == SpaceTypeEnum.PRIVATE.getValue()) {
             //私有空间，仅本人和管理员才可以操作
-            if (space.getUserId().equals(userId) && userService.isAdmin(loginUser)) {
+            if (space.getUserId().equals(userId) || userService.isAdmin(loginUser)) {
                 return ADMIN_PERMISSIONS;
             } else {
                 return Collections.singletonList(SpaceUserPermissionConstant.PICTURE_VIEW);

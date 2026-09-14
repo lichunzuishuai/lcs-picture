@@ -409,7 +409,7 @@ public class PictureController {
      */
     @PostMapping("/out_painting/create_task")
     @SaSpaceCheckPermission(value = SpaceUserPermissionConstant.PICTURE_EDIT)
-    public BaseResponse<CreateOutPaintingTaskResponse> aiExpand(@RequestBody CreatePictureOutPaintingTaskRequest createPictureOutPaintingTaskRequest
+    public BaseResponse<CreateOutPaintingTaskResponse> createPictureOutPaintingTask(@RequestBody CreatePictureOutPaintingTaskRequest createPictureOutPaintingTaskRequest
             , HttpServletRequest request) {
         ThrowUtils.throwIf(createPictureOutPaintingTaskRequest == null ||
                 createPictureOutPaintingTaskRequest.getPictureId() < 0, ErrorCode.PARAMS_ERROR);
@@ -422,7 +422,7 @@ public class PictureController {
      * 获取AI扩图任务
      */
     @GetMapping("/out_painting/get_task")
-    public BaseResponse<GetOutPaintingTaskResponse> getAiExpandTask(String taskId) {
+    public BaseResponse<GetOutPaintingTaskResponse> getPictureOutPaintingTask(String taskId) {
         if (StrUtil.isBlank(taskId)) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "任务ID不能为空");
         }

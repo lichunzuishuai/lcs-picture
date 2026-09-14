@@ -6,6 +6,7 @@
 
     <resultMap id="BaseResultMap" type="com.lcs.lcspicture.model.entity.Picture">
         <id property="id" column="id"/>
+        <result property="originUrl" column="originUrl"/>
         <result property="url" column="url"/>
         <result property="name" column="name"/>
         <result property="introduction" column="introduction"/>
@@ -32,7 +33,7 @@
 
     <sql id="Base_Column_List">
         id
-        ,url,name,introduction,category,tags,
+        ,originUrl,url,name,introduction,category,tags,
         picSize,picWidth,picHeight,picScale,picFormat,
         userId,createTime,editTime,updateTime,isDelete,
         reviewStatus,reviewMessage,reviewerId,reviewTime,thumbnailUrl,
